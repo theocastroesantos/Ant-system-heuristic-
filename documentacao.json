@@ -1,0 +1,25 @@
+O projeto foi implementado em C por melhor domínio de estruturas de dados, velocidade de execução e manipulação de matrizes na memória (representação do grafo), algo crucial neste tipo de problema.
+
+Toda a memória é alocada em tempo de execução segundo o uso do define. Assim como na especificação, a struct Formiga representa uma agente da colônia com três atrubutos - um inteiro caminho[N] (permutação Sk que define o circuito), visitado[N] (mapa booleano que permite consultar a vizinhança factível), e um double fitness (custo total do percurso).
+
+O vetor Formiga colonia[NUM_FORMIGAS] mantém todas as soluções construídas na iteração corrente, enquanto Formiga melhor_global preserva a melhor solução encontrada ao longo de toda a execução inicializada em DBL_MAX.
+
+int dist[N][N] armazena as distâncias lidas da instância, double feromonio[N][N] mantém a intensidade de feromônio por aresta, e heuristica[N][N] pré-computa a probabilidade associada 1/dij
+
+A execução da main aceita até dois argumentos opcionais: o caminho do arquivo de entrada (argv[1],que é lau15_dist.txt no teste feito) e a semente do gerador pseudoaleatório (argv[2], padrão time(NULL))
+
+BLOCOS DE CÓDIGO:[
+    (carregar_matriz_distancias): lê o arquivo linha a linha, descarta espaços iniciais, linhas em branco e comentários iniciados por #, e converte os valores inteiros com strtol
+
+    (inicializar_matrizes): zera as diagonais principais (i = j) e inicializa todas as arestas válidas com feromonio[i][j] = TAU_0 e heuristica[i][j] = 1.0 / dist[i][j]
+
+    (construir_solucao e selecionar_proxima_cidade): a cada iteração, cada formiga reseta os vistados, sorteia uma cidade inicial aleatória e escolhe as N - 1 cidades restantes por seleção de roleta proporcional ao peso restrito às cidades não visitadas. Caso (soma_pesos <= 0) ou erro de arredondamento no somatório da roleta, retorna o último vértice factível identificado
+
+    (calcular_fitness): percorre a permutação caminho[0...N-1] acumulando as distâncias entre vértices consecutivos e soma a aresta de fechamento (dist[caminho[N - 1]][caminho[0]]). Sempre que colonia[k].fitness < melhor_global.fitness, melhor_global é atualizado por cópia direta.
+
+    (atualizar_feromonios): executada ao final de cada iteração após todas as formigas concluírem suas viagens. Primeiro, multiplica toda a matriz por 1 - ro, em seguida, para cada formiga ka  calcula a variação do tau Q/Lk e deposita esse valor simetricamente em feromonio[origem][destino] e feromonio[destino][origem] para todas as arestas do circuito fechado, incluindo origem
+]
+
+TESTES E COMPLEXIDADE OBSERVADA:[
+    Todas as 10 execuções convergiram para o ótimo global de 291 em um tempo médio de 5,46 ms pelo grafo lau15_dist.txt.
+]
